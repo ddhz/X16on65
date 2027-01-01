@@ -153,6 +153,9 @@ architecture synthesis of digital_pipeline is
    signal hdmi_osm_de            : std_logic;
 
    signal hr_wide_write          : std_logic;
+   -- patches/0003: ascal's own write request, and the clocks for which it is held back after hr_rst_i
+   signal hr_ascal_write         : std_logic;
+   signal hr_write_hold          : std_logic_vector(3 downto 0) := (others => '1');
    signal hr_wide_read           : std_logic;
    signal hr_wide_address        : std_logic_vector(C_AVM_ADDRESS_SIZE-1 downto 0);
    signal hr_wide_writedata      : std_logic_vector(C_AVM_DATA_SIZE-1 downto 0);
@@ -415,13 +418,28 @@ begin
          avl_burstcount    => hr_wide_burstcount,           -- output
          avl_writedata     => hr_wide_writedata,            -- output
          avl_address       => hr_wide_address,              -- output
-         avl_write         => hr_wide_write,                -- output
+         avl_write         => hr_ascal_write,               -- output (patches/0003)
          avl_read          => hr_wide_read,                 -- output
          avl_byteenable    => hr_wide_byteenable,           -- output
 
          -- Asynchronous reset, active low
          reset_na          => reset_na                      -- input
       ); -- i_ascal
+
+   -- patches/0003: ascal does not reset its write request (avl_write_i). If the reset comes during a write, the request is still
+   -- there for one clock after it: avm_decrease would take one word of a burst, and the HyperRAM controller would wait for
+   -- the others and ignore every read, so HDMI would show no new picture until a later reset.
+   p_write_hold : process (hr_clk_i)
+   begin
+      if rising_edge(hr_clk_i) then
+         hr_write_hold <= hr_write_hold(2 downto 0) & '0';
+         if hr_rst_i = '1' then
+            hr_write_hold <= (others => '1');
+         end if;
+      end if;
+   end process p_write_hold;
+
+   hr_wide_write <= hr_ascal_write and not hr_write_hold(3);
 
    i_avm_decrease : entity work.avm_decrease
       generic map (

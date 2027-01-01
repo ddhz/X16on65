@@ -1,0 +1,20 @@
+Call a routine of the core in each round of the Shell's main loop
+
+The X16 saves its settings RAM by itself on the tray SD card, about 2 s after a change. M2M has callbacks for the menu and the file
+browser, but none that runs while the core does. HANDLE_IO is not the place: it also runs while the file browser uses the 512-byte sector buffer.
+- shell.asm calls MAIN_LOOP_TASK at the end of the main loop. The core's m2m-rom.asm must define it; an empty one is a plain RET.
+Tested by scripts/nvram-save-test.py in QNICE's emulator.
+Base: M2M 7096eea. Already applied in this repository; to re-apply after a merge: git apply patches/0005-m2m-main-loop-task.patch
+
+diff --git a/M2M/rom/shell.asm b/M2M/rom/shell.asm
+index 2f4d83a..b01e939 100644
+--- a/M2M/rom/shell.asm
++++ b/M2M/rom/shell.asm
+@@ -184,6 +184,7 @@ MAIN_LOOP       RSUB    HANDLE_IO, 1            ; IO handling (e.g. vdrives)
+                 RSUB    CHECK_DEBUG, 1          ; (Run/Stop+Cursor Up) + Help
+                 RSUB    HELP_MENU, 1            ; check/manage help menu
+                 RSUB    LOG_COREINFO, 1         ; once: log core info
++                RSUB    MAIN_LOOP_TASK, 1       ; patches/0005: core specific
+ 
+                 RBRA    MAIN_LOOP, 1
+ 

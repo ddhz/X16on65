@@ -1,0 +1,83 @@
+SDRAM to the core
+
+The X16's RAM banks 64-255, and the cartridge, are in the board's SDRAM. M2M does not use the chip: the R6 top file ties its
+pins off, so the core cannot reach them without a change of that file.
+- The pins go to new ports of MEGA65_Core (CORE/vhdl/mega65.vhd), the data bus as output, enable and input.
+- The tristate buffers are in the top file: one IOBUF per pin with its own enable (low = drive), since a register can only move into
+  a pin's own output block if it drives that pin alone. Buffers inferred from 'Z' were hard to check in the elaborated design.
+Only top_mega65-r6.vhd changes. Pin locations and drive: M2M/MEGA65-R6.xdc, unchanged; timing: CORE/CORE.xdc. The other boards' top
+files need no change by VHDL's rules (sdram_dq_i has a default, outputs may stay unmapped) and then have no 2 MB; not tried. The R5's has the same change: patches/0008.
+Base: M2M 7096eea with patches/0002. Already applied in this repository; to re-apply after a merge: git apply patches/0004-m2m-sdram-to-core.patch
+
+diff --git a/M2M/vhdl/top_mega65-r6.vhd b/M2M/vhdl/top_mega65-r6.vhd
+index 2f92090..589bd49 100644
+--- a/M2M/vhdl/top_mega65-r6.vhd
++++ b/M2M/vhdl/top_mega65-r6.vhd
+@@ -11,6 +11,9 @@ library ieee;
+ use ieee.std_logic_1164.all;
+ use ieee.numeric_std.all;
+ 
++library unisim;                                 -- patches/0004
++use unisim.vcomponents.all;
++
+ library work;
+ use work.video_modes_pkg.all;
+ 
+@@ -262,6 +265,11 @@ end entity mega65_r6;
+ 
+ architecture synthesis of mega65_r6 is
+ 
++   -- patches/0004: SDRAM data bus between the core and the pins' buffers
++   signal sdram_dq_in   : std_logic_vector(15 downto 0);
++   signal sdram_dq_out  : std_logic_vector(15 downto 0);
++   signal sdram_dq_oe_n : std_logic_vector(15 downto 0);
++
+    signal main_clk    : std_logic;
+    signal main_rst    : std_logic;
+    signal qnice_clk   : std_logic;
+@@ -554,17 +562,12 @@ begin
+    pmod2_en_o            <= '0';
+    qspidb_io             <= (others => 'Z');
+    qspicsn_o             <= '1';
+-   sdram_clk_o           <= '0';
+-   sdram_cke_o           <= '0';
+-   sdram_ras_n_o         <= '1';
+-   sdram_cas_n_o         <= '1';
+-   sdram_we_n_o          <= '1';
+-   sdram_cs_n_o          <= '1';
+-   sdram_ba_o            <= (others => '0');
+-   sdram_a_o             <= (others => '0');
+-   sdram_dqml_o          <= '0';
+-   sdram_dqmh_o          <= '0';
+-   sdram_dq_io           <= (others => 'Z');
++
++   -- patches/0004: the SDRAM belongs to the core. One enable per pin, so that each can sit in its pin's own register
++   sdram_dq_gen : for i in sdram_dq_io'range generate
++      sdram_dq_iobuf : component IOBUF
++         port map (I => sdram_dq_out(i), T => sdram_dq_oe_n(i), O => sdram_dq_in(i), IO => sdram_dq_io(i));
++   end generate sdram_dq_gen;
+ 
+ 
+    -----------------------------------------------------------------------------------------
+@@ -884,6 +887,21 @@ begin
+          sd_mosi_o               => sd_mosi_o,
+          sd_miso_i               => sd_miso_i,
+ 
++         -- patches/0004: SDRAM
++         sdram_clk_o             => sdram_clk_o,
++         sdram_cke_o             => sdram_cke_o,
++         sdram_cs_n_o            => sdram_cs_n_o,
++         sdram_ras_n_o           => sdram_ras_n_o,
++         sdram_cas_n_o           => sdram_cas_n_o,
++         sdram_we_n_o            => sdram_we_n_o,
++         sdram_ba_o              => sdram_ba_o,
++         sdram_a_o               => sdram_a_o,
++         sdram_dqm_o(0)          => sdram_dqml_o,
++         sdram_dqm_o(1)          => sdram_dqmh_o,
++         sdram_dq_o              => sdram_dq_out,
++         sdram_dq_oe_n_o         => sdram_dq_oe_n,
++         sdram_dq_i              => sdram_dq_in,
++
+          --------------------------------------------------------------------------------------------------------
+          -- Provide support for external memory (Avalon Memory Map)
+          --------------------------------------------------------------------------------------------------------

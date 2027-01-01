@@ -3,12 +3,15 @@
 --
 -- Configuration data for the Shell
 --
--- MiSTer2MEGA65 done by sy2002 and MJoergen in 2023 and licensed under GPL v3
+-- MiSTer2MEGA65 done by sy2002 and MJoergen in 2023 and licensed under GPL v3; changed for the X16 by DavidH in 2026
 ----------------------------------------------------------------------------------
 
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
+
+library work;
+use work.board_pkg.all;     -- BOARD_NOTE, BOARD_LINE: board_r6.vhd or board_r5.vhd, chosen by the project file
 
 entity config is
 port (
@@ -36,6 +39,17 @@ constant CHR_LINE_10 : string := CHR_LINE_5 & CHR_LINE_5;
 constant CHR_LINE_50 : string := CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_10;
 
 --------------------------------------------------------------------------------------------------------------------
+-- Name and version of the core, and the name of the menu's settings file: written here only
+--------------------------------------------------------------------------------------------------------------------
+
+constant X16_VERSION  : string := "1.0";
+constant X16_NAME     : string := "X16/65 " & X16_VERSION & BOARD_NOTE;
+
+-- One byte per menu line, so an old file selects wrong items in a new menu: count the name up with every change of
+-- OPTM_ITEMS or OPTM_GROUPS, even if the number of lines stays the same. scripts/make-config.sh writes the file.
+constant X16_CFG_NAME : string := "x16cfg11";
+
+--------------------------------------------------------------------------------------------------------------------
 -- Welcome and Help Screens (Selectors 0x1000 .. 0x1FFF)
 --------------------------------------------------------------------------------------------------------------------
 
@@ -44,7 +58,7 @@ constant WHS_RECORDS   : natural := 2;
 
 -- define the maximum amount of pages per WHS array element: between 1 and 256
 -- (this is necessary because Vivado does not support unconstrained arrays in a record)
-constant WHS_MAX_PAGES : natural := 3;
+constant WHS_MAX_PAGES : natural := 4;
 
  -- !!! DO NOT TOUCH !!!
 constant SEL_WHS           : std_logic_vector(15 downto 0) := x"1000";
@@ -74,108 +88,155 @@ type WHS_RECORD_ARRAY_TYPE is array (0 to WHS_RECORDS - 1) of WHS_RECORD_TYPE;
 -- Within a selector's address range, address 0 is the beginning of the string itself, while address 0xFFF of the 4k
 -- window contains the amount of pages, so each zero-terminated string can be up to 4095 bytes = 4094 characters long.
 
+-- The screen is 40 x 30 characters with a frame: at most 38 characters in a line and 28 lines, ASCII only, no backslash but
+-- "\n", and < and > appear as arrows. scripts/check-menu.py checks this and the table below.
+
+-- Not shown: WELCOME_ACTIVE below is false
 constant SCR_WELCOME : string :=
 
-   "Name of the Demo Core Version 1.0\n" &
-   "MiSTer port done by Demo Author in 2022\n\n" &
+   "\n " & X16_NAME & "\n" &
+   " Commander X16 for the MEGA65\n\n" &
 
-   -- We are not insisting. But it would be nice if you gave us credit for MiSTer2MEGA65 by leaving these lines in
-   "Powered by MiSTer2MEGA65 Version [WIP],\n" &
-   "done by sy2002 and MJoergen in 2022\n" &
+   " MiSTer core by Jean-Yves Vinet\n" &
+   " Powered by MiSTer2MEGA65,\n" &
+   " done by sy2002 and MJoergen\n\n" &
 
-   "\n\nEdit config.vhd to modify welcome screen.\n\n" &
-   "You can for example show the keyboard map.\n" &
-   "Look at this example for the Demo core:\n\n\n" &
+   " Press Space to continue.\n";
 
-   "    Key                Demo core\n" &
-   "    " & CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_1 & CHR_LINE_1 & "\n" &
-   "    Left Cursor        Paddle left\n" &
-   "    Right Cursor       Paddle right\n" &
-   "    Space              Start game\n" &
-   "    Help               Options menu\n\n\n" &
+-- Pages of the menu line "Help"
+constant SCR_HELP_KEYS : string :=
+   "\n X16/65: keyboard              1 of 4\n" &
+   BOARD_LINE &
+   " Keys type what is printed on them.\n" &
+   " For the X16's other keys:\n" &
+   "\n" &
+   " MEGA                 Commodore, Alt\n" &
+   " ALT                  right Alt\n" &
+   " NO SCROLL            40/80 DISPLAY\n" &
+   " MEGA + cursor up     Page Up\n" &
+   " MEGA + cursor down   Page Down\n" &
+   " MEGA + INST/DEL      Delete\n" &
+   " F13                  End of line\n" &
+   " Shift + F13          Screen bottom\n" &
+   "\n" &
+   " 'ALT: extra X16 keys' in the menu:\n" &
+   " ALT + another key gives the keypad,\n" &
+   " Insert and others, see the README.\n" &
+   " RUN/STOP + RESTORE   back to BASIC\n" &
+   " CTRL + MEGA + INST/DEL     X16 reset\n" &
+   "\n" &
+   " CTRL + O: ISO mode, with { } | ~ _\n" &
+   " Accents: MEGA + arrow left,E,6,U,N,C\n" &
+   " After KEYMAP with another layout\n" &
+   " some symbols are wrong.\n" &
+   "\n Cursor left, right: page\n" &
+   " Space: back to the menu\n";
 
-   "\n\n    Press Space to continue.\n\n\n";
+constant SCR_HELP_JOY : string :=
+   "\n X16/65: joysticks and mouse   2 of 4\n" &
+   BOARD_LINE &
+   " Port 1 is JOY(1), port 2 is JOY(2).\n" &
+   "\n" &
+   " Fire                 B\n" &
+   " 2nd, 3rd button      A, X\n" &
+   " ALT + RESTORE        Start, JOY(1)\n" &
+   "\n" &
+   " 'Pad buttons on keys' adds for JOY(1)\n" &
+   "\n" &
+   " Z or MEGA   B      X or CTRL  A\n" &
+   " A           Y      S          X\n" &
+   " D           L      C          R\n" &
+   " left Shift  Select RETURN     Start\n" &
+   "\n" &
+   " 'Swap joystick ports' does not move\n" &
+   " the keys: they stay with JOY(1).\n" &
+   "\n" &
+   " Mouse: a Commodore 1351 in either\n" &
+   " port is found by itself.\n" &
+   "\n" &
+   " Not tested with real ones yet: mouse,\n" &
+   " 2nd and 3rd button.\n" &
+   "\n Cursor left, right: page\n" &
+   " Space: back to the menu\n";
 
-constant HELP_1 : string :=
+constant SCR_HELP_FILES : string :=
+   "\n X16/65: cartridges and files  3 of 4\n" &
+   BOARD_LINE &
+   " The SD card in the tray slot is for\n" &
+   " this menu, the one in the rear slot\n" &
+   " is the X16's own disk.\n" &
+   "\n" &
+   " Cartridges: .crt, .bin, .rom files on\n" &
+   " the tray card. The X16 restarts with\n" &
+   " the one chosen. <None> takes it out.\n" &
+   " After power-off, load it again.\n" &
+   " Its NVRAM is not saved.\n" &
+   "\n" &
+   " In the folder /X16 of the tray card:\n" &
+   "\n" &
+   " rom.bin    the X16's ROM, your copy\n" &
+   " " & X16_CFG_NAME & "   settings of this menu\n" &
+   " x16nvram   settings of the X16 (MENU)\n" &
+   "\n" &
+   " The core cannot create the last two:\n" &
+   " copy them once from the download.\n" &
+   " Leave the card in for saving.\n" &
+   "\n" &
+   " CPU and RAM change at the next reset\n" &
+   " of the X16.\n" &
+   "\n Cursor left, right: page\n" &
+   " Space: back to the menu\n";
 
-   "\n Demo Core for MEGA65 Version 1\n\n" &
-
-   " MiSTer port 2022 by YOU\n" &
-   " Powered by MiSTer2MEGA65\n\n\n" &
-
-   " Lorem ipsum dolor sit amet, consetetur\n" &
-   " sadipscing elitr, sed diam nonumy eirmod\n" &
-   " Mpor invidunt ut labore et dolore magna\n" &
-   " aliquyam erat, sed diam voluptua. At vero\n" &
-   " eos et accusam et justo duo.\n\n" &
-
-   " Dolores et ea rebum. Stet clita kasd gube\n" &
-   " gren, no sea takimata sanctus est Lorem ip\n" &
-   " Sed diam nonumy eirmod tempor invidunt ut\n" &
-   " labore et dolore magna aliquyam era\n\n" &
-
-   " Cursor right to learn more.       (1 of 3)\n" &
-   " Press Space to close the help screen.";
-
-constant HELP_2 : string :=
-
-   "\n Demo Core for MEGA65 Version 1\n\n" &
-
-   " XYZ ABCDEFGH:\n\n" &
-
-   " 1. ABCD EFGH\n" &
-   " 2. IJK LM NOPQ RSTUVWXYZ\n" &
-   " 3. 10 20 30 40 50\n\n" &
-
-   " a) Dolores et ea rebum\n" &
-   " b) Takimata sanctus est\n" &
-   " c) Tempor Invidunt ut\n" &
-   " d) Sed Diam Nonumy eirmod te\n" &
-   " e) Awesome\n\n" &
-
-   " Ut wisi enim ad minim veniam, quis nostru\n" &
-   " exerci tation ullamcorper suscipit lobor\n" &
-   " tis nisl ut aliquip ex ea commodo.\n\n" &
-
-   " Crsr left: Prev  Crsr right: Next (2 of 3)\n" &
-   " Press Space to close the help screen.";
-
-constant HELP_3 : string :=
-
-   "\n Help Screens\n\n" &
-
-   " You can have 255 screens per help topic.\n\n" &
-
-   " 15 topics overall.\n" &
-   " 1 menu item per topic.\n\n\n\n" &
-
-   " Cursor left to go back.           (3 of 3)\n" &
-   " Press Space to close the help screen.";
+constant SCR_HELP_ABOUT : string :=
+   "\n X16/65 " & X16_VERSION & ": credits           4 of 4\n" &
+   BOARD_LINE &
+   " This core is a port of the Commander\n" &
+   " X16 core for MiSTer to the MEGA65.\n" &
+   " It is not an official X16 product.\n" &
+   "\n" &
+   " MiSTer X16 core  Jean-Yves Vinet\n" &
+   " Port to MEGA65   David Hernandez\n" &
+   " MiSTer2MEGA65    sy2002, MJoergen\n" &
+   " 65C816           Sergiy Dvodnenko\n" &
+   " 65C02            MJoergen\n" &
+   " VERA             Frank van den Hoef\n" &
+   " VERA FX          JeffreyH\n" &
+   " YM2151           Sehyeon Kim\n" &
+   " Video, sound     MiSTer community\n" &
+   "\n" &
+   " Free software, GNU GPL version 3,\n" &
+   " without any warranty. Some parts have\n" &
+   " other licences. All authors, licences\n" &
+   " and the source: see the download.\n" &
+   "\n" &
+   " The X16's ROM is not included.\n" &
+   "\n Cursor left, right: page\n" &
+   " Space: back to the menu\n";
 
 -- Concatenate all your Welcome and Help screens into one large string, so that during synthesis one large string ROM can be build.
-constant WHS_DATA : string := SCR_WELCOME & HELP_1 & HELP_2 & HELP_3;
+constant WHS_DATA : string := SCR_WELCOME & SCR_HELP_KEYS & SCR_HELP_JOY & SCR_HELP_FILES & SCR_HELP_ABOUT;
 
 -- The WHS array needs the start address of each page. As a best practice: Just define some constants, that you can name for example
 -- just like you named the string constants and then add _START. Use the 'length attribute of VHDL to add up all previous strings
 -- so that the Synthesis tool can calculate the start addresses: Your first string starts at zero, your next one at the address which
 -- is equal to the length of the first one, your next one at the address which is equal to the sum of the previous ones, and so on.
-constant SCR_WELCOME_START : natural := 0;
-constant HELP_1_START      : natural := SCR_WELCOME'length;
-constant HELP_2_START      : natural := HELP_1_START + HELP_1'length;
-constant HELP_3_START      : natural := HELP_2_START + HELP_2'length;
+constant SCR_WELCOME_START    : natural := 0;
+constant SCR_HELP_KEYS_START  : natural := SCR_WELCOME_START + SCR_WELCOME'length;
+constant SCR_HELP_JOY_START   : natural := SCR_HELP_KEYS_START + SCR_HELP_KEYS'length;
+constant SCR_HELP_FILES_START : natural := SCR_HELP_JOY_START + SCR_HELP_JOY'length;
+constant SCR_HELP_ABOUT_START : natural := SCR_HELP_FILES_START + SCR_HELP_FILES'length;
 
 -- Fill the WHS array with page start addresses and the length of each page.
 -- Make sure that array element 0 is always your Welcome page. If you don't use a welcome page, fill everything with zeros.
 constant WHS : WHS_RECORD_ARRAY_TYPE := (
    --- Welcome Screen
-   (page_count    => 1,
-    page_start    => (SCR_WELCOME_START,  0, 0),
-    page_length   => (SCR_WELCOME'length, 0, 0)),
-
-   --- Help pages
-   (page_count    => 3,
-    page_start    => (HELP_1_START,  HELP_2_START,  HELP_3_START),
-    page_length   => (HELP_1'length, HELP_2'length, HELP_3'length))
+   0 => (page_count    => 1,
+         page_start    => (0 => SCR_WELCOME_START, others => 0),
+         page_length   => (0 => SCR_WELCOME'length, others => 0)),
+   -- Help pages of the menu line "Help"
+   1 => (page_count    => 4,
+         page_start    => (0 => SCR_HELP_KEYS_START, 1 => SCR_HELP_JOY_START, 2 => SCR_HELP_FILES_START, 3 => SCR_HELP_ABOUT_START),
+         page_length   => (0 => SCR_HELP_KEYS'length, 1 => SCR_HELP_JOY'length, 2 => SCR_HELP_FILES'length, 3 => SCR_HELP_ABOUT'length))
 );
 
 --------------------------------------------------------------------------------------------------------------------
@@ -188,8 +249,8 @@ constant SEL_CFG_FILE      : std_logic_vector(15 downto 0) := x"0101";
 
 -- START YOUR CONFIGURATION BELOW THIS LINE
 
-constant DIR_START         : string := "/m2m";
-constant CFG_FILE          : string := "/m2m/m2mcfg";
+constant DIR_START         : string := "/X16";
+constant CFG_FILE          : string := "/X16/" & X16_CFG_NAME;     -- X16_CFG_NAME: at the top of this file
 
 --------------------------------------------------------------------------------------------------------------------
 -- General configuration settings: Reset, Pause, OSD behavior, Ascal, etc. (Selector 0x0110)
@@ -204,14 +265,15 @@ constant SEL_GENERAL       : std_logic_vector(15 downto 0) := x"0110";  -- !!! D
 constant RESET_COUNTER     : natural := 100;
 
 -- put the core in PAUSE state if any OSD opens
-constant OPTM_PAUSE        : boolean := false;
+-- The X16 does not pause: the core uses this signal as "the menu is open", to release the paddle lines (joypad.vhd)
+constant OPTM_PAUSE        : boolean := true;
 
 -- show the welcome screen in general
-constant WELCOME_ACTIVE    : boolean := true;
+constant WELCOME_ACTIVE    : boolean := false;
 
 -- shall the welcome screen also be shown after the core is reset?
 -- (only relevant if WELCOME_ACTIVE is true)
-constant WELCOME_AT_RESET  : boolean := true;
+constant WELCOME_AT_RESET  : boolean := false;
 
 -- keyboard and joystick connection during reset and OSD
 constant KEYBOARD_AT_RESET : boolean := false;
@@ -268,7 +330,7 @@ constant SEL_CORENAME      : std_logic_vector(15 downto 0) := x"0200";
 
 -- Currently this is only used in the debug console. Use the welcome screen and the
 -- help system to display the name and version of your core to the end user
-constant CORENAME          : string := "M2M DEMO CORE V1.0";
+constant CORENAME          : string := X16_NAME;
 
 --------------------------------------------------------------------------------------------------------------------
 -- "Help" menu / Options menu  (Selectors 0x0300 .. 0x0312): DO NOT TOUCH
@@ -321,7 +383,7 @@ constant OPTM_GTC          : natural := 17;                -- Amount of signific
 
 -- Strings with which %s will be replaced in case the menu item is of type OPTM_G_MOUNT_DRV
 constant OPTM_S_MOUNT      : string := "<Mount Drive>";     -- no disk image mounted, yet
-constant OPTM_S_CRTROM     : string := "<Load>";            -- no ROM loaded, yet
+constant OPTM_S_CRTROM     : string := "<None>";            -- no cartridge; the same text as the file browser's first entry (m2m-rom.asm)
 constant OPTM_S_SAVING     : string := "<Saving>";          -- the internal write cache is dirty and not yet written back to the SD card
 
 -- Size of menu and menu items
@@ -329,69 +391,86 @@ constant OPTM_S_SAVING     : string := "<Saving>";          -- the internal writ
 --             Do use a lower case \n. If you forget one of them or if you use upper case, you will run into undefined behavior.
 --          2. Start each line that contains an actual menu item (multi- or single-select) with a Space character,
 --             otherwise you will experience visual glitches.
-constant OPTM_SIZE         : natural := 35;  -- amount of items including empty lines:
+constant OPTM_SIZE         : natural := 41;  -- amount of items including empty lines:
                                              -- needs to be equal to the number of lines in OPTM_ITEMS and amount of items in OPTM_GROUPS
                                              -- IMPORTANT: If SAVE_SETTINGS is true and OPTM_SIZE changes: Make sure to re-generate and
-                                             -- and re-distribute the config file. You can make a new one using M2M/tools/make_config.sh
+                                             -- and re-distribute the config file, under a new name (CFG_FILE): scripts/make-config.sh
 
 -- Net size of the Options menu on the screen in characters (excluding the frame, which is hardcoded to two characters)
 -- Without submenus: Use OPTM_SIZE as height, otherwise count how large the actually visible main menu is.
+-- That is wrong for a submenu taller than the main menu (seen on hardware): the firmware draws it
+-- in the same window (menu.asm, OPTM_SHOW). Here the main menu is the tallest one, 16 lines; the submenus have 11, 8 and 6.
 constant OPTM_DX           : natural := 23;
-constant OPTM_DY           : natural := 24;
+constant OPTM_DY           : natural := 16;
 
+-- The number of a line is its bit in qnice_osm_control_i and main_osm_control_i: keep C_MENU_* in mega65.vhd in step.
+-- scripts/check-menu.py checks this, the line numbers below and the sizes.
 constant OPTM_ITEMS        : string :=
 
-   " Demo Headline A\n"     &
-   "\n"                     &
-   " Item A.1\n"            &
-   " Item A.2\n"            &
-   " Item A.3\n"            &
-   " Item A.4\n"            &
-   "\n"                     &
-   " Demo Headline B\n"     &
-   "\n"                     &
+   " " & X16_NAME & "\n"   &    --  0
+   "\n"                     &    --  1
 
-   " HDMI: %s\n"            &    -- HDMI submenu
-   " HDMI Settings\n"       &
-   "\n"                     &
-   " 720p 50 Hz 16:9\n"     &
-   " 720p 60 Hz 16:9\n"     &
-   " 576p 50 Hz 4:3\n"      &
-   " 576p 50 Hz 5:4\n"      &
-   " 640x480 60 Hz\n"       &
-   " 720x480 59.94 Hz\n"    &
-   " 800x600 60 Hz\n"       &
-   "\n"                     &
-   " Back to main menu\n"   &
+   " HDMI: %s\n"            &    --  2 HDMI submenu
+   " HDMI Settings\n"       &    --  3
+   "\n"                     &    --  4
+   " 720p 50 Hz 16:9\n"     &    --  5
+   " 720p 60 Hz 16:9\n"     &    --  6
+   " 576p 50 Hz 4:3\n"      &    --  7
+   " 576p 50 Hz 5:4\n"      &    --  8
+   " 640x480 60 Hz\n"       &    --  9
+   " 720x480 59.94 Hz\n"    &    -- 10
+   " 800x600 60 Hz\n"       &    -- 11
+   "\n"                     &    -- 12
+   " Back to main menu\n"   &    -- 13
 
-   "\n"                     &
-   " Drives\n"              &
-   "\n"                     &
-   " Drive X:%s\n"          &
-   " Drive Y:%s\n"          &
-   " Drive Z:%s\n"          &
-   "\n"                     &
-   " Another Headline\n"    &
-   "\n"                     &
-   " HDMI: CRT emulation\n" &
-   " HDMI: Zoom-in\n"       &
-   " Audio improvements\n"  &
-   "\n"                     &
-   " Close Menu\n";
+   "\n"                     &    -- 14
+   " HDMI: CRT emulation\n" &    -- 15
+   " Sound filter\n"        &    -- 16
+
+   " Headphones: %s\n"      &    -- 17 Headphones submenu, the firmware reads lines 20 to 23 (m2m-rom.asm)
+   " 3.5 mm jack, not HDMI\n" &   -- 18
+   "\n"                     &    -- 19
+   " 0 dB\n"                &    -- 20
+   " -10 dB\n"              &    -- 21
+   " -20 dB\n"              &    -- 22
+   " -30 dB\n"              &    -- 23
+   "\n"                     &    -- 24
+   " Back to main menu\n"   &    -- 25
+
+   " ALT: extra X16 keys\n" &    -- 26 keypad and others
+   " Pad buttons on keys\n" &    -- 27
+   " Swap joystick ports\n" &    -- 28
+   " 2 MB RAM\n"            &    -- 29
+
+   " CPU: %s\n"             &    -- 30 CPU submenu
+   " From next X16 reset\n" &    -- 31 the line above shows the choice, not the CPU that runs
+   "\n"                     &    -- 32
+   " 65C816\n"              &    -- 33
+   " 65C02\n"               &    -- 34
+   "\n"                     &    -- 35
+   " Back to main menu\n"   &    -- 36
+
+   " Cartridge:%s\n"        &    -- 37 load line: OPTM_S_CRTROM or the file's name
+   "\n"                     &    -- 38
+   " Help\n"                &    -- 39 pages: WHS(1)
+   " Close Menu\n";              -- 40
 
 -- define your own constants here and choose meaningful names
 -- make sure that your first group uses the value 1 (0 means "no menu item", such as text and line),
 -- and be aware that you can only have a maximum of 254 groups (255 means "Close Menu");
 -- also make sure that your group numbers are monotonic increasing (e.g. 1, 2, 3, 4, ...)
 -- single-select items and therefore also drive mount items need to have unique identifiers
-constant OPTM_G_Demo_A     : integer := 1;
-constant OPTM_G_HDMI       : integer := 2;
-constant OPTM_G_Drive_X    : integer := 3;
-constant OPTM_G_Drive_Y    : integer := 4;
-constant OPTM_G_Drive_Z    : integer := 5;
-constant OPTM_G_CRT        : integer := 6;
-constant OPTM_G_Zoom       : integer := 7;
-constant OPTM_G_Audio      : integer := 8;
+constant OPTM_G_HDMI       : integer := 1;
+constant OPTM_G_CRT        : integer := 2;
+constant OPTM_G_FILTER     : integer := 3;
+constant OPTM_G_HEADPHONES : integer := 4;     -- read by the firmware (m2m-rom.asm)
+constant OPTM_G_ALT_LAYER  : integer := 5;
+constant OPTM_G_JOY_KEYS   : integer := 6;
+constant OPTM_G_JOY_SWAP   : integer := 7;
+constant OPTM_G_RAM_2MB    : integer := 8;
+constant OPTM_G_CPU        : integer := 9;
+constant OPTM_G_CART_LOAD  : integer := 10;    -- read by the firmware (m2m-rom.asm)
+constant OPTM_G_HELP_PAGES : integer := 11;
 
 -- !!! DO NOT TOUCH !!!
 type OPTM_GTYPE is array (0 to OPTM_SIZE - 1) of integer range 0 to 2**OPTM_GTC- 1;
@@ -399,43 +478,55 @@ type OPTM_GTYPE is array (0 to OPTM_SIZE - 1) of integer range 0 to 2**OPTM_GTC-
 -- define your menu groups: which menu items are belonging together to form a group?
 -- where are separator lines? which items should be selected by default?
 -- make sure that you have exactly the same amount of entries here than in OPTM_ITEMS and defined by OPTM_SIZE
-constant OPTM_GROUPS       : OPTM_GTYPE := ( OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Demo Headline A"
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_Demo_A + OPTM_G_START,             -- Item A.1, cursor start position
-                                             OPTM_G_Demo_A + OPTM_G_STDSEL,            -- Item A.2, selected by default
-                                             OPTM_G_Demo_A,                            -- Item A.3
-                                             OPTM_G_Demo_A,                            -- Item A.4
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Demo Headline B"
+constant OPTM_GROUPS       : OPTM_GTYPE := ( OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline: name and version
                                              OPTM_G_LINE,                              -- Line
 
-                                             OPTM_G_SUBMENU,                           -- HDMI submenu block: START: "HDMI: %s"
+                                             OPTM_G_SUBMENU + OPTM_G_START,            -- HDMI submenu block: START: "HDMI: %s", cursor start position
                                              OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "HDMI Settings"
                                              OPTM_G_LINE,                              -- Line
-                                             OPTM_G_HDMI + OPTM_G_STDSEL,              -- 720p 50 Hz 16:9, selected by default
-                                             OPTM_G_HDMI,                              -- 720p 60 Hz 16:9
+                                             OPTM_G_HDMI,                              -- 720p 50 Hz 16:9
+                                             OPTM_G_HDMI + OPTM_G_STDSEL,              -- 720p 60 Hz 16:9, selected by default
                                              OPTM_G_HDMI,                              -- 576p 50 Hz 4:3
                                              OPTM_G_HDMI,                              -- 576p 50 Hz 5:4
                                              OPTM_G_HDMI,                              -- 640x480 60 Hz
                                              OPTM_G_HDMI,                              -- 720x480 59.94 Hz
                                              OPTM_G_HDMI,                              -- 600p 60 Hz
-                                             OPTM_G_LINE,                              -- open
+                                             OPTM_G_LINE,                              -- Line
                                              OPTM_G_CLOSE + OPTM_G_SUBMENU,            -- Close submenu / back to main menu
                                                                                        -- HDMI submenu block: END
 
                                              OPTM_G_LINE,                              -- Line
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Drives"
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_Drive_X + OPTM_G_MOUNT_DRV,        -- Drive X
-                                             OPTM_G_Drive_Y + OPTM_G_MOUNT_DRV,        -- Drive Y
-                                             OPTM_G_Drive_Z + OPTM_G_MOUNT_DRV,        -- Drive Z
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Another Headline"
-                                             OPTM_G_LINE,                              -- Line
                                              OPTM_G_CRT     + OPTM_G_SINGLESEL,        -- On/Off toggle ("Single Select")
-                                             OPTM_G_Zoom    + OPTM_G_SINGLESEL,        -- On/Off toggle ("Single Select")
-                                             OPTM_G_Audio   + OPTM_G_SINGLESEL,        -- On/Off toggle ("Single Select")
+                                             OPTM_G_FILTER   + OPTM_G_SINGLESEL + OPTM_G_STDSEL,   -- Sound filter, on by default
+
+                                             OPTM_G_SUBMENU,                           -- Headphones submenu block: START: "Headphones: %s"
+                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "3.5 mm jack, not HDMI"
                                              OPTM_G_LINE,                              -- Line
+                                             OPTM_G_HEADPHONES,                        -- 0 dB
+                                             OPTM_G_HEADPHONES,                        -- -10 dB
+                                             OPTM_G_HEADPHONES,                        -- -20 dB
+                                             OPTM_G_HEADPHONES + OPTM_G_STDSEL,        -- -30 dB, selected by default
+                                             OPTM_G_LINE,                              -- Line
+                                             OPTM_G_CLOSE + OPTM_G_SUBMENU,            -- Close submenu / back to main menu
+                                                                                       -- Headphones submenu block: END
+
+                                             OPTM_G_ALT_LAYER + OPTM_G_SINGLESEL,      -- ALT with another key: the X16's extra keys
+                                             OPTM_G_JOY_KEYS + OPTM_G_SINGLESEL,       -- Keys press joystick 1's buttons
+                                             OPTM_G_JOY_SWAP + OPTM_G_SINGLESEL,       -- Swap joystick ports
+                                             OPTM_G_RAM_2MB  + OPTM_G_SINGLESEL + OPTM_G_STDSEL,   -- 2 MB instead of 512 KB, from the next X16 reset on
+
+                                             OPTM_G_SUBMENU,                           -- CPU submenu block: START: "CPU: %s"
+                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "From next X16 reset"
+                                             OPTM_G_LINE,                              -- Line
+                                             OPTM_G_CPU + OPTM_G_STDSEL,               -- 65C816, selected by default
+                                             OPTM_G_CPU,                               -- 65C02
+                                             OPTM_G_LINE,                              -- Line
+                                             OPTM_G_CLOSE + OPTM_G_SUBMENU,            -- Close submenu / back to main menu
+                                                                                       -- CPU submenu block: END
+
+                                             OPTM_G_CART_LOAD + OPTM_G_LOAD_ROM,       -- Load a cartridge: C_CRTROMS_MAN in globals.vhd
+                                             OPTM_G_LINE,                              -- Line
+                                             OPTM_G_HELP_PAGES + OPTM_G_HELP,          -- Help
                                              OPTM_G_CLOSE                              -- Close Menu
                                            );
 

@@ -1,0 +1,56 @@
+HDMI picture dead after a reset
+
+About 1 press of the reset button in 5 left HDMI plain blue until a later reset, while VGA was right. The button resets the
+scaler ascal and the HyperRAM controller (hr_rst), but in ascal.vhd the reset of the write request avl_write_i is commented
+out. A request that is active when the reset comes is still there for one clock after it: avm_decrease takes one word of a
+burst of 8, the HyperRAM controller waits for the others, and while it does so it accepts reads without answering them.
+- digital_pipeline.vhd holds the write request at '0' during hr_rst_i and for 4 clocks after it.
+- ascal.vhd stays as it is: the request also steps the address of a block RAM, which should not have an asynchronous reset.
+Reproduced, and the correction checked, by scripts/sim.sh tb hdmireset.
+Base: M2M 7096eea. Already applied in this repository; to re-apply after a merge: git apply patches/0003-m2m-hdmi-write-after-reset.patch
+
+diff --git a/M2M/vhdl/av_pipeline/digital_pipeline.vhd b/M2M/vhdl/av_pipeline/digital_pipeline.vhd
+index 712f7a0..eeccf55 100644
+--- a/M2M/vhdl/av_pipeline/digital_pipeline.vhd
++++ b/M2M/vhdl/av_pipeline/digital_pipeline.vhd
+@@ -153,6 +153,9 @@ architecture synthesis of digital_pipeline is
+    signal hdmi_osm_de            : std_logic;
+ 
+    signal hr_wide_write          : std_logic;
++   -- patches/0003: ascal's own write request, and the clocks for which it is held back after hr_rst_i
++   signal hr_ascal_write         : std_logic;
++   signal hr_write_hold          : std_logic_vector(3 downto 0) := (others => '1');
+    signal hr_wide_read           : std_logic;
+    signal hr_wide_address        : std_logic_vector(C_AVM_ADDRESS_SIZE-1 downto 0);
+    signal hr_wide_writedata      : std_logic_vector(C_AVM_DATA_SIZE-1 downto 0);
+@@ -415,7 +418,7 @@ begin
+          avl_burstcount    => hr_wide_burstcount,           -- output
+          avl_writedata     => hr_wide_writedata,            -- output
+          avl_address       => hr_wide_address,              -- output
+-         avl_write         => hr_wide_write,                -- output
++         avl_write         => hr_ascal_write,               -- output (patches/0003)
+          avl_read          => hr_wide_read,                 -- output
+          avl_byteenable    => hr_wide_byteenable,           -- output
+ 
+@@ -423,6 +426,21 @@ begin
+          reset_na          => reset_na                      -- input
+       ); -- i_ascal
+ 
++   -- patches/0003: ascal does not reset its write request (avl_write_i). If the reset comes during a write, the request is still
++   -- there for one clock after it: avm_decrease would take one word of a burst, and the HyperRAM controller would wait for
++   -- the others and ignore every read, so HDMI would show no new picture until a later reset.
++   p_write_hold : process (hr_clk_i)
++   begin
++      if rising_edge(hr_clk_i) then
++         hr_write_hold <= hr_write_hold(2 downto 0) & '0';
++         if hr_rst_i = '1' then
++            hr_write_hold <= (others => '1');
++         end if;
++      end if;
++   end process p_write_hold;
++
++   hr_wide_write <= hr_ascal_write and not hr_write_hold(3);
++
+    i_avm_decrease : entity work.avm_decrease
+       generic map (
+          G_SLAVE_ADDRESS_SIZE  => C_AVM_ADDRESS_SIZE,

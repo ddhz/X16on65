@@ -1,67 +1,70 @@
---------------------------------------------------------------------------------
+----------------------------------------------------------------------------------
+-- Debouncer for one button or joystick line (patches/0007)
 --
---   FileName:         debounce.vhd
---   Dependencies:     none
---   Design Software:  Quartus Prime Version 17.0.0 Build 595 SJ Lite Edition
+-- result follows button once button has kept its new level for stable_time ms without a break.
+-- Same entity as the Digi-Key file it replaces, so the rest of MiSTer2MEGA65 is unchanged.
 --
---   HDL CODE IS PROVIDED "AS IS."  DIGI-KEY EXPRESSLY DISCLAIMS ANY
---   WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT
---   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
---   PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL DIGI-KEY
---   BE LIABLE FOR ANY INCIDENTAL, SPECIAL, INDIRECT OR CONSEQUENTIAL
---   DAMAGES, LOST PROFITS OR LOST DATA, HARM TO YOUR EQUIPMENT, COST OF
---   PROCUREMENT OF SUBSTITUTE GOODS, TECHNOLOGY OR SERVICES, ANY CLAIMS
---   BY THIRD PARTIES (INCLUDING BUT NOT LIMITED TO ANY DEFENSE THEREOF),
---   ANY CLAIMS FOR INDEMNITY OR CONTRIBUTION, OR OTHER SIMILAR COSTS.
+-- At power-on, and while reset_n is low, result = initial. reset_manager.vhd needs the first: with initial = '0' its button
+-- counts as pressed for the first 20 ms, and that is the power-on reset.
 --
---   Version History
---   Version 2.0 6/28/2019 Scott Larson
---     Added asynchronous active-low reset
---     Made stable time higher resolution and simpler to specify
---   Version 1.0 3/26/2012 Scott Larson
---     Initial Public Release
---
---------------------------------------------------------------------------------
+-- done by DavidH in 2026 and licensed under GPL v3
+----------------------------------------------------------------------------------
 
-LIBRARY ieee;
-USE ieee.std_logic_1164.all;
+library ieee;
+use ieee.std_logic_1164.all;
 
-ENTITY debounce IS
-  GENERIC(
-    initial     : STD_LOGIC := '0';
-    clk_freq    : INTEGER := 50_000_000;  --system clock frequency in Hz
-    stable_time : INTEGER := 10);         --time button must remain stable in ms
-  PORT(
-    clk     : IN  STD_LOGIC;  --input clock
-    reset_n : IN  STD_LOGIC;  --asynchronous active low reset
-    button  : IN  STD_LOGIC;  --input signal to be debounced
-    result  : OUT STD_LOGIC); --debounced signal
-END debounce;
+entity debounce is
+   generic (
+      initial     : std_logic := '0';
+      clk_freq    : integer   := 50_000_000;   -- Hz
+      stable_time : integer   := 10            -- ms
+   );
+   port (
+      clk         : in  std_logic;
+      reset_n     : in  std_logic;             -- asynchronous
+      button      : in  std_logic;             -- asynchronous
+      result      : out std_logic
+   );
+end entity debounce;
 
-ARCHITECTURE logic OF debounce IS
-  SIGNAL flipflops   : STD_LOGIC_VECTOR(1 DOWNTO 0); --input flip flops
-  SIGNAL counter_set : STD_LOGIC;                    --sync reset to zero
-BEGIN
+architecture synthesis of debounce is
 
-  counter_set <= flipflops(0) xor flipflops(1);  --determine when to start/reset counter
-  
-  PROCESS(clk, reset_n)
-    VARIABLE count :  INTEGER RANGE 0 TO clk_freq*stable_time/1000;  --counter for timing
-  BEGIN
-    IF(reset_n = '0') THEN                        --reset
-      flipflops(1 DOWNTO 0) <= initial & initial;    --clear input flipflops
-      result <= initial;                             --clear result register
-    ELSIF(clk'EVENT and clk = '1') THEN           --rising clock edge
-      flipflops(0) <= button;                        --store button value in 1st flipflop
-      flipflops(1) <= flipflops(0);                  --store 1st flipflop value in 2nd flipflop
-      If(counter_set = '1') THEN                     --reset counter because input is changing
-        count := 0;                                    --clear the counter
-      ELSIF(count < clk_freq*stable_time/1000) THEN  --stable input time is not yet met
-        count := count + 1;                            --increment counter
-      ELSE                                           --stable input time is met
-        result <= flipflops(1);                        --output the stable value
-      END IF;    
-    END IF;
-  END PROCESS;
-  
-END logic;
+   constant C_TICKS : positive := clk_freq / 1000 * stable_time;
+
+   -- synchroniser: button may change at any time
+   signal meta      : std_logic := initial;
+   signal level     : std_logic := initial;
+   attribute async_reg : string;
+   attribute async_reg of meta  : signal is "true";
+   attribute async_reg of level : signal is "true";
+
+   signal accepted  : std_logic := initial;
+   signal ticks     : natural range 0 to C_TICKS - 1 := C_TICKS - 1;   -- still to wait
+
+begin
+
+   result <= accepted;
+
+   p_debounce : process (clk, reset_n)
+   begin
+      if reset_n = '0' then
+         meta     <= initial;
+         level    <= initial;
+         accepted <= initial;
+         ticks    <= C_TICKS - 1;
+      elsif rising_edge(clk) then
+         meta  <= button;
+         level <= meta;
+
+         if level = accepted then
+            ticks <= C_TICKS - 1;              -- nothing new, or it bounced back: start again
+         elsif ticks /= 0 then
+            ticks <= ticks - 1;
+         else
+            accepted <= level;
+            ticks    <= C_TICKS - 1;
+         end if;
+      end if;
+   end process p_debounce;
+
+end architecture synthesis;

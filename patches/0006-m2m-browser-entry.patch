@@ -1,0 +1,36 @@
+Let the core add an entry to the file browser and act on it
+
+The cartridge line of the menu needs "<None>" in the file browser, to empty the slot. M2M's FILTER_FILES can only hide entries, and a name
+that is no file would end in a fatal error.
+- selectfile.asm calls BROWSE_LIST with the list of each folder it has read, and takes the head of the list that comes back.
+- shell.asm calls FILE_SELECTED with the browser's answer, before it uses it. The core can turn it into "cancelled by Run/Stop".
+The core's m2m-rom.asm must define both; empty ones are a plain RET.
+Tested by scripts/cartridge-menu-test.py in QNICE's emulator.
+Base: M2M 7096eea with patches 0001 to 0005. Already applied in this repository; to re-apply after a merge: git apply patches/0006-m2m-browser-entry.patch
+
+diff --git a/M2M/rom/selectfile.asm b/M2M/rom/selectfile.asm
+index 8846924..a33fed1 100644
+--- a/M2M/rom/selectfile.asm
++++ b/M2M/rom/selectfile.asm
+@@ -105,7 +105,8 @@ _S_WRN_WAIT     RSUB    HANDLE_IO, 1            ; IO handling (e.g. vdrives)
+                 RSUB    SCR$CLRINNER, 1         ; clear inner part of window
+ 
+                 ; remember the head of the linked-list of the current dir.
+-_S_SAVE_FB_HEAD MOVE    FB_HEAD, R8
++_S_SAVE_FB_HEAD RSUB    BROWSE_LIST, 1          ; patches/0006: core specific
++                MOVE    FB_HEAD, R8
+                 MOVE    R10, @R8
+ 
+                 ; ------------------------------------------------------------
+diff --git a/M2M/rom/shell.asm b/M2M/rom/shell.asm
+index b01e939..4b0e557 100644
+--- a/M2M/rom/shell.asm
++++ b/M2M/rom/shell.asm
+@@ -329,6 +329,7 @@ _HM_SDMOUNTEDXS MOVE    SF_CONTEXT, R8
+                 RBRA    _HM_SDMOUNTEDX2, 1
+ _HM_SDMOUNTEDX1 MOVE    CTX_LOAD_ROM, @R8 
+ _HM_SDMOUNTEDX2 RSUB    SELECT_FILE, 1
++                RSUB    FILE_SELECTED, 1        ; patches/0006: core specific
+ 
+                 ; No error and no special status
+                 CMP     0, R9

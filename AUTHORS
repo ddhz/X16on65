@@ -1,71 +1,133 @@
-YOUR PROJECT NAME for MEGA65 aka GITHUB REPO SHORT NAME
-=======================================================
+Commander X16 for MEGA65
+========================
 
-done in YEAR by YOUR NAME
+An unofficial port of the Commander X16 core for MiSTer to the MEGA65,
+by David Hernandez (DavidH).
 
-YOUR WEBSITE
-YOUR GITHUB SITE
+This project is licensed under the terms of GNU/GPL v3, see the file LICENSE.
+Parts are licensed under other licences, as noted below and in the source code. The notices that must go
+with the core are in docs/third-party-licences.md.
 
-REPO SHORT NAME is licensed under the terms of GNU/GPL v3, for more information please read the file LICENSE
-Parts of REPO SHORT NAME are licensed under other Free-software licenses as described in the source code
+"Files" says what of a work is in the core for the MEGA65. Every source of CORE/CORE-R6.xpr and CORE-R5.xpr belongs to
+one of these entries.
 
-GITHUB REPO SHORT NAME:
------------------------
 
-  GITHUB REPO SHORT NAME is a port of MISTER'S REPO SHORT NAME
-      done by the MiSTer Development Team
-      Original GitHub Repository: https://github.com/MiSTer-devel/MISTER-REPO-LINK
-      Significant contributors:
-      * NAME THE MAIN
-      * CONTRIBUTORS
-      * ON MiSTer's SIDE
+1. The Commander X16
+--------------------
 
-  MISTER'S REPO SHORT NAME is a port of MiST's MiST NAME/OTHER SOURCE IN CASE MiSTer ported it from MIST/OTHER SOURCE
-      done by the MiST Development Team
-      Original GitHub Repository: https://github.com/mist-devel/MIST-REPO-LINK OR OTHER SOURCE
-      Significant contributors:
-      * NAME THE MAIN
-      * CONTRIBUTORS
-      * ON MiST's SIDE (OR OTHER SOURCE)
+  * This port: David Hernandez (DavidH), GPL-3.0
+    Files: CORE/rtl/, CORE/vhdl/, CORE/m2m-rom/, CORE/CORE.xdc, M2M/vhdl/debounce.vhd
+    Some are adapted from the works below, as noted in each file header.
 
-  LIST SOME MORE SIGNIFICANT / MAIN AUTHERS OF SUBMODULES
-  HAVE A LOOK AT THIS EXAMPLE HOW TO: https://github.com/sy2002/gbc4mega65/blob/master/AUTHORS
+  * Commander X16 core for MiSTer, by Jean-Yves Vinet (MIT), v1.4, commit 3a22474
+    https://github.com/vinej/x16_mister
+    Files: CORE/x16_mister/rtl/*.sv, and the two CPU wrappers p65c816_wrap.vhd and mj65c02_wrap.vhd.
+    Adapted from it: CORE/rtl/x16_machine.sv, x16_bank_ram.sv, x16_rtc.sv; CORE/vhdl/x16_reset.vhd
 
-Other than that and my own work, REPO SHORT NAME uses:
-------------------------------------------------------
+    It contains these works of others:
 
-DO NOT FORGET TO CREDIT EVERYTHING YOU USE FROM OTHER PEOPLE HERE
-THE FOLLOWING LIST NEEDS ALWAYS TO BE PART OF YOUR LIST:
-  
-  * MiSTer2MEGA65 by The MiSTer2MEGA65 Development Team
+  * 65C816 CPU, by Sergiy Dvodnenko (srg320) (GPL-3.0)
+    https://github.com/MiSTer-devel/SNES_MiSTer, rtl/65C816 at commit 0df7cd3 (2021-04-22)
+    originally https://github.com/srg320/FpgaSnes
+    Changed by Jean-Yves Vinet in P65C816.vhd: two more outputs, and the B flag corrected
+    (marked "jyv 2026-06-29" there).
+    Files: CORE/x16_mister/rtl/cpu/65C816_x16/
+
+  * 65C02 CPU, by Michael Jørgensen (MJoergen) (MIT)
+    https://github.com/MJoergen/65c02
+    Changed by Jean-Yves Vinet: see PROVENANCE.md there.
+    Files: CORE/x16_mister/rtl/cpu/mj65c02/
+
+  * VERA, the X16's video and sound chip, by Frank van den Hoef (MIT); VERA FX by JeffreyH
+    https://github.com/X16Community/vera-module
+    Changed by Jean-Yves Vinet for FPGAs without Lattice parts (marked "jyv" there).
+    Files: CORE/x16_mister/vera/
+    Adapted from it: CORE/rtl/x16_vera_top.v
+
+  * IKAOPM, the YM2151 sound chip, by Sehyeon Kim (Raki) (BSD-2-Clause)
+    https://github.com/ika-musume/IKAOPM
+    Files: CORE/x16_mister/IKAOPM-main/
+
+
+2. The MEGA65 side
+------------------
+
+  * MiSTer2MEGA65 by The MiSTer2MEGA65 Development Team (sy2002 and MJoergen) (GPL-3.0)
     https://github.com/sy2002/MiSTer2MEGA65
+    Files: everything in M2M/ that is not named below.
+    Changed by us: patches/. The files config.vhd, globals.vhd, mega65.vhd, main.vhd, clk.vhd and
+    keyboard.vhd in CORE/vhdl/, and CORE/m2m-rom/, started as its templates.
 
-  * QNICE Co-Processor and System-on-a-Chip for file operations and on-screen-menu by The QNICE Development Team
+  * QNICE Co-Processor and System-on-a-Chip for file operations and on-screen-menu
+    by The QNICE Development Team (BSD-3-Clause)
     https://github.com/sy2002/QNICE-FPGA
+    Files: M2M/QNICE/vhdl/, and the parts of M2M/QNICE/monitor/ in the firmware
 
-  * Various MEGA65 drivers taken from the MEGA65 VHDL source by Paul Gardner-Stephen
+    It contains these works of others:
+
+      * SD card controller, by Lawrence Wilkinson, improved by sy2002 (GPL-3.0 or later)
+        Files: M2M/QNICE/vhdl/sd_spi.vhd
+
+      * Ring buffer FIFO, by Jonas Julian Jensen (VHDLwhiz) (MIT)
+        https://vhdlwhiz.com/ring-buffer-fifo/
+        Files: M2M/QNICE/vhdl/fifo.vhd
+
+  * Keyboard, paddle and mouse drivers from the MEGA65's own core, by Paul Gardner-Stephen,
+    changed by sy2002 (LGPL-3.0)
     https://github.com/MEGA65/mega65-core
+    Files: M2M/vhdl/controllers/M65/kb_matrix_ram.vhdl, matrix_to_keynum.vhdl, mega65kbd_to_matrix.vhdl,
+           mouse_input.vhdl
 
-  * VGA Timing Generator, done by Scott Larson
-    https://www.digikey.com/eewiki/pages/viewpage.action?pageId=15925278
-
-  * VGA to HDMI converter IP core, done by Adam Barnes
+  * VGA to HDMI converter, by Adam Barnes (LGPL-3.0 or later)
     https://github.com/amb5l/tyto2
+    Files: M2M/vhdl/controllers/HDMI/
 
-  * AVALON SCALER used for scaling to 720p for HDMI, done by temlib.org
+  * HyperRAM controller, by Michael Jørgensen (MIT)
+    https://github.com/MJoergen/HyperRAM
+    Files: M2M/vhdl/controllers/hyperram/
+
+  * Avalon bus arbiter, by Michael Jørgensen (MIT)
+    https://github.com/MJoergen/Avalon
+    Files: M2M/vhdl/memory/avm_arbit.vhd
+
+  * I2C master, by Michael Jørgensen (MIT)
+    https://github.com/MJoergen/i2c
+    Files: M2M/vhdl/i2c/i2c_master.vhd
+
+  * Video and sound parts of the MiSTer framework (GPL-2.0 or later, GPL-3.0 or later)
+    https://github.com/MiSTer-devel/Template_MiSTer
+      Alexey Melnikov (Sorgelig):       audio_out.v, iir_filter.v, video_freezer.sv, video_mixer.sv, csync.sv
+      Ludvig Strigeus, Alexey Melnikov: hq2x.sv
+      Till Harbaum, Alexey Melnikov:    scandoubler.v
+    Files: M2M/vhdl/controllers/MiSTer/, M2M/vhdl/av_pipeline/audio_out.v
+
+  * Avalon Scaler, by TEMLIB ("can be freely distributed and used for any purpose")
     http://temlib.org/site/?page_id=10
+    Files: M2M/vhdl/av_pipeline/ascal.vhd
 
-  * HyperRAM controller, done by MJoergen
-    https://mjoergen.github.io/HyperRAM/
 
-  * Debouncer: I/O debouncing used for the joysticks, done by Scott Larson
-    https://www.digikey.com/eewiki/pages/viewpage.action?pageId=4980758
+3. In the core, but without a clear licence
+-------------------------------------------
 
-  * Anikki-16x16 font, archived and provided by k80w
+These two come with MiSTer2MEGA65. We know where they are from, but found no licence that says we may
+pass them on.
+
+  * Anikki 16x16, the font of the menu, by Anikki (2008), as a console font from k80w
+    https://dwarffortresswiki.org/index.php/DF2014:Tileset_repository
     https://github.com/k80w/consolefonts
+    Files: M2M/font/Anikki-16x16-m2m.rom
 
-  * PSF font to text file converter nafe-0.1 by Corvus Corax
-    https://sourceforge.net/projects/nafe/
+  * Two tables of numbers for the scaler's filters, lanczos2_12 and Scan_Br_110_80, by the MiSTer community
+    https://github.com/MiSTer-devel/Filters_MiSTer
+    Files: M2M/video_filters/ (in the firmware)
 
-  * PSF font to C include file converter psftools-1.1.1 by John Elliott
-    https://www.seasip.info/Unix/PSF/
+
+4. In the source code, but not in the core
+------------------------------------------
+
+  * In CORE/x16_mister/: R65C02 CPU, by Jens Gutschmidt (GPL); sdram.v, by Till Harbaum (GPL-3.0);
+    the MiSTer framework (GPL); and others, see the files there.
+
+
+The X16's ROM (KERNAL, BASIC and more) is not part of this project and never will be: it contains
+commercial code, licensed for the X16 only. Users supply their own copy.

@@ -3,7 +3,7 @@
 --
 -- MEGA65 main file that contains the whole machine
 --
--- MiSTer2MEGA65 done by sy2002 and MJoergen in 2022 and licensed under GPL v3
+-- MiSTer2MEGA65 done by sy2002 and MJoergen in 2022 and licensed under GPL v3; changed for the X16 by DavidH in 2026
 ----------------------------------------------------------------------------------
 
 library ieee;
@@ -104,7 +104,7 @@ port (
    clk_i                   : in  std_logic;              -- 100 MHz clock
 
    -- Share clock and reset with the framework
-   main_clk_o              : out std_logic;              -- CORE's 54 MHz clock
+   main_clk_o              : out std_logic;              -- CORE's 8 MHz clock
    main_rst_o              : out std_logic;              -- CORE's reset, synchronized
 
    -- M2M's reset manager provides 2 signals:
@@ -160,6 +160,26 @@ port (
    main_pot2_x_i           : in  std_logic_vector(7 downto 0);
    main_pot2_y_i           : in  std_logic_vector(7 downto 0);
    main_rtc_i              : in  std_logic_vector(64 downto 0);
+
+   -- Rear microSD slot, SPI, video_clk domain (patches/0002; the default is for the top files without the patch: no card)
+   sd_cs_n_o               : out std_logic;
+   sd_clk_o                : out std_logic;
+   sd_mosi_o               : out std_logic;
+   sd_miso_i               : in  std_logic := '1';
+
+   -- SDRAM of the boards R4 to R6 (patches/0004; the default is for the top files without the patch). mem_clk domain
+   sdram_clk_o             : out std_logic;
+   sdram_cke_o             : out std_logic;
+   sdram_cs_n_o            : out std_logic;
+   sdram_ras_n_o           : out std_logic;
+   sdram_cas_n_o           : out std_logic;
+   sdram_we_n_o            : out std_logic;
+   sdram_ba_o              : out std_logic_vector(1 downto 0);
+   sdram_a_o               : out std_logic_vector(12 downto 0);
+   sdram_dqm_o             : out std_logic_vector(1 downto 0);    -- 1 = DQMH, 0 = DQML
+   sdram_dq_o              : out std_logic_vector(15 downto 0);
+   sdram_dq_oe_n_o         : out std_logic_vector(15 downto 0);   -- one per pin, low = drive
+   sdram_dq_i              : in  std_logic_vector(15 downto 0) := (others => '0');
 
    -- CBM-488/IEC serial port
    iec_reset_n_o           : out std_logic;
@@ -224,37 +244,44 @@ architecture synthesis of MEGA65_Core is
 -- Clocks and active high reset signals for each clock domain
 ---------------------------------------------------------------------------------------------
 
-signal main_clk               : std_logic;               -- Core main clock
+signal main_clk               : std_logic;               -- 8 MHz: the X16's CPU clock
 signal main_rst               : std_logic;
+signal video_clk              : std_logic;               -- 25 MHz: VERA's pixel clock
+signal video_rst              : std_logic;
+signal mem_clk                : std_logic;               -- 80 MHz: SDRAM
 
 ---------------------------------------------------------------------------------------------
--- main_clk (MiSTer core's clock)
+-- On-screen menu: index of the line in config.vhd's OPTM_ITEMS = bit of qnice_osm_control_i and main_osm_control_i.
+-- The comment is the line's text: scripts/check-menu.py compares them
 ---------------------------------------------------------------------------------------------
+
+constant C_MENU_HDMI_16_9_50   : natural := 5;  -- "720p 50 Hz 16:9"
+constant C_MENU_HDMI_16_9_60   : natural := 6;  -- "720p 60 Hz 16:9"
+constant C_MENU_HDMI_4_3_50    : natural := 7;  -- "576p 50 Hz 4:3"
+constant C_MENU_HDMI_5_4_50    : natural := 8;  -- "576p 50 Hz 5:4"
+constant C_MENU_HDMI_640_60    : natural := 9;  -- "640x480 60 Hz"
+constant C_MENU_HDMI_720_5994  : natural := 10; -- "720x480 59.94 Hz"
+constant C_MENU_SVGA_800_60    : natural := 11; -- "800x600 60 Hz"
+constant C_MENU_CRT_EMULATION  : natural := 15; -- "HDMI: CRT emulation"
+constant C_MENU_SOUND_FILTER   : natural := 16; -- "Sound filter"
+constant C_MENU_ALT_LAYER      : natural := 26; -- "ALT: extra X16 keys"
+constant C_MENU_JOY_KEYS       : natural := 27; -- "Pad buttons on keys"
+constant C_MENU_JOY_SWAP       : natural := 28; -- "Swap joystick ports"
+constant C_MENU_RAM_2MB        : natural := 29; -- "2 MB RAM"
+constant C_MENU_CPU_65C816     : natural := 33; -- "65C816"
+constant C_MENU_CPU_65C02      : natural := 34; -- "65C02"
 
 ---------------------------------------------------------------------------------------------
 -- qnice_clk
 ---------------------------------------------------------------------------------------------
 
----------------------------------------------------------------------------------------------
--- Democore & example stuff: Delete before starting to port your own core
----------------------------------------------------------------------------------------------
-
--- Democore menu items
-constant C_MENU_HDMI_16_9_50   : natural := 12;
-constant C_MENU_HDMI_16_9_60   : natural := 13;
-constant C_MENU_HDMI_4_3_50    : natural := 14;
-constant C_MENU_HDMI_5_4_50    : natural := 15;
-constant C_MENU_HDMI_640_60    : natural := 16;
-constant C_MENU_HDMI_720_5994  : natural := 17;
-constant C_MENU_SVGA_800_60    : natural := 18;
-constant C_MENU_CRT_EMULATION  : natural := 30;
-constant C_MENU_HDMI_ZOOM      : natural := 31;
-constant C_MENU_IMPROVE_AUDIO  : natural := 32;
-
--- QNICE clock domain
-signal qnice_demo_vd_data_o   : std_logic_vector(15 downto 0);
-signal qnice_demo_vd_ce       : std_logic;
-signal qnice_demo_vd_we       : std_logic;
+signal qnice_rom_we            : std_logic;               -- write strobe of the X16's system ROM
+signal qnice_cart_ce           : std_logic;               -- cartridge loader: this device is addressed
+signal qnice_cart_data         : std_logic_vector(15 downto 0);
+signal qnice_cart_wait         : std_logic;
+signal qnice_nvram_ce          : std_logic;               -- settings RAM: this device is addressed
+signal qnice_nvram_data        : std_logic_vector(15 downto 0);
+signal qnice_nvram_wait        : std_logic;
 
 begin
 
@@ -311,22 +338,24 @@ begin
    main_joy_2_fire_n_o  <= '1';
 
 
-   -- MMCME2_ADV clock generators:
-   --   @TODO YOURCORE:       54 MHz
    clk_gen : entity work.clk
       port map (
-         sys_clk_i         => clk_i,           -- expects 100 MHz
-         main_clk_o        => main_clk,        -- CORE's 54 MHz clock
-         main_rst_o        => main_rst         -- CORE's reset, synchronized
+         sys_clk_i         => clk_i,           -- 100 MHz
+         cpu_clk_o         => main_clk,        -- 8 MHz
+         cpu_rst_o         => main_rst,
+         pix_clk_o         => video_clk,       -- 25 MHz
+         pix_rst_o         => video_rst,
+         mem_clk_o         => mem_clk,         -- 80 MHz
+         mem_rst_o         => open             -- the SDRAM controller takes main_rst
       ); -- clk_gen
 
    main_clk_o  <= main_clk;
    main_rst_o  <= main_rst;
-   video_clk_o <= main_clk;
-   video_rst_o <= main_rst;
+   video_clk_o <= video_clk;
+   video_rst_o <= video_rst;
 
    ---------------------------------------------------------------------------------------------
-   -- main_clk (MiSTer core's clock)
+   -- The X16: main_clk, video_clk, and the ROM's write port in qnice_clk
    ---------------------------------------------------------------------------------------------
 
    -- MEGA65's power led: By default, it is on and glows green when the MEGA65 is powered on.
@@ -334,21 +363,42 @@ begin
    main_power_led_o     <= '1';
    main_power_led_col_o <= x"0000FF" when main_reset_m2m_i else x"00FF00";
 
-   -- main.vhd contains the actual MiSTer core
    i_main : entity work.main
-      generic map (
-         G_VDNUM              => C_VDNUM
-      )
       port map (
          clk_main_i           => main_clk,
+         clk_video_i          => video_clk,
+         clk_mem_i            => mem_clk,
+         mem_reset_i          => main_rst,               -- MMCM not locked, nothing else
          reset_soft_i         => main_reset_core_i,
          reset_hard_i         => main_reset_m2m_i,
-         pause_i              => main_pause_core_i,
+         menu_open_i          => main_pause_core_i,      -- OPTM_PAUSE in config.vhd
+         joy_keys_i           => main_osm_control_i(C_MENU_JOY_KEYS),
+         alt_layer_i          => main_osm_control_i(C_MENU_ALT_LAYER),
+         ram_2mb_i            => main_osm_control_i(C_MENU_RAM_2MB),
+         cpu_65c02_i          => main_osm_control_i(C_MENU_CPU_65C02),
 
-         clk_main_speed_i     => CORE_CLK_SPEED,
+         -- QNICE sets address, data and strobe after its rising edge: write on the falling edge
+         rom_clk_i            => not qnice_clk_i,
+         rom_we_i             => qnice_rom_we,
+         rom_addr_i           => qnice_dev_addr_i(17 downto 0),
+         rom_data_i           => qnice_dev_data_i(7 downto 0),
 
-         -- Video output
-         -- This is PAL 720x576 @ 50 Hz (pixel clock 27 MHz), but synchronized to main_clk (54 MHz).
+         -- Cartridge loader, device C_DEV_X16_CART
+         clk_qnice_i          => qnice_clk_i,
+         reset_qnice_i        => qnice_rst_i,
+         cart_ce_i            => qnice_cart_ce,
+         cart_we_i            => qnice_dev_we_i,
+         cart_addr_i          => qnice_dev_addr_i,
+         cart_data_i          => qnice_dev_data_i,
+         cart_data_o          => qnice_cart_data,
+         cart_wait_o          => qnice_cart_wait,
+
+         -- Settings RAM, device C_DEV_X16_NVRAM
+         nvram_ce_i           => qnice_nvram_ce,
+         nvram_data_o         => qnice_nvram_data,
+         nvram_wait_o         => qnice_nvram_wait,
+
+         -- Video output, video_clk domain: 640x480, 59.5 Hz, one pixel per clock
          video_ce_o           => video_ce_o,
          video_ce_ovl_o       => video_ce_ovl_o,
          video_red_o          => video_red_o,
@@ -362,6 +412,8 @@ begin
          -- audio output (pcm format, signed values)
          audio_left_o         => main_audio_left_o,
          audio_right_o        => main_audio_right_o,
+
+         drive_led_o          => main_drive_led_o,
 
          -- M2M Keyboard interface
          kb_key_num_i         => main_kb_key_num_i,
@@ -383,7 +435,27 @@ begin
          pot1_x_i             => main_pot1_x_i,
          pot1_y_i             => main_pot1_y_i,
          pot2_x_i             => main_pot2_x_i,
-         pot2_y_i             => main_pot2_y_i
+         pot2_y_i             => main_pot2_y_i,
+
+         rtc_i                => main_rtc_i,
+
+         sd_cs_n_o            => sd_cs_n_o,
+         sd_clk_o             => sd_clk_o,
+         sd_mosi_o            => sd_mosi_o,
+         sd_miso_i            => sd_miso_i,
+
+         sdram_clk_o          => sdram_clk_o,
+         sdram_cke_o          => sdram_cke_o,
+         sdram_cs_n_o         => sdram_cs_n_o,
+         sdram_ras_n_o        => sdram_ras_n_o,
+         sdram_cas_n_o        => sdram_cas_n_o,
+         sdram_we_n_o         => sdram_we_n_o,
+         sdram_ba_o           => sdram_ba_o,
+         sdram_a_o            => sdram_a_o,
+         sdram_dqm_o          => sdram_dqm_o,
+         sdram_dq_o           => sdram_dq_o,
+         sdram_dq_oe_n_o      => sdram_dq_oe_n_o,
+         sdram_dq_i           => sdram_dq_i
       ); -- i_main
 
    ---------------------------------------------------------------------------------------------
@@ -408,10 +480,10 @@ begin
    -- Use On-Screen-Menu selections to configure several audio and video settings
    -- Video and audio mode control
    qnice_dvi_o                <= '0';                                         -- 0=HDMI (with sound), 1=DVI (no sound)
-   qnice_scandoubler_o        <= '0';                                         -- no scandoubler
+   qnice_scandoubler_o        <= '0';                                         -- VERA's picture is already 31 kHz
    qnice_audio_mute_o         <= '0';                                         -- audio is not muted
-   qnice_audio_filter_o       <= qnice_osm_control_i(C_MENU_IMPROVE_AUDIO);   -- 0 = raw audio, 1 = use filters from globals.vhd
-   qnice_zoom_crop_o          <= qnice_osm_control_i(C_MENU_HDMI_ZOOM);       -- 0 = no zoom/crop
+   qnice_audio_filter_o       <= qnice_osm_control_i(C_MENU_SOUND_FILTER);    -- MiSTer's filter, on by default; constants in globals.vhd
+   qnice_zoom_crop_o          <= '0';                                         -- M2M's crop.vhd knows only the C64's borders
    
    -- These two signals are often used as a pair (i.e. both '1'), particularly when
    -- you want to run old analog cathode ray tube monitors or TVs (via SCART)
@@ -439,7 +511,8 @@ begin
    qnice_ascal_triplebuf_o    <= '0';
 
    -- Flip joystick ports (i.e. the joystick in port 2 is used as joystick 1 and vice versa)
-   qnice_flip_joyports_o      <= '0';
+   -- M2M swaps the paddle lines too
+   qnice_flip_joyports_o      <= qnice_osm_control_i(C_MENU_JOY_SWAP);
 
    ---------------------------------------------------------------------------------------------
    -- Core specific device handling (QNICE clock domain)
@@ -451,97 +524,37 @@ begin
       qnice_dev_data_o     <= x"EEEE";
       qnice_dev_wait_o     <= '0';
 
-      -- Demo core specific: Delete before starting to port your core
-      qnice_demo_vd_ce     <= '0';
-      qnice_demo_vd_we     <= '0';
+      qnice_rom_we         <= '0';
+      qnice_cart_ce        <= '0';
+      qnice_nvram_ce       <= '0';
 
       case qnice_dev_id_i is
 
-         -- Demo core specific stuff: delete before porting your own core
-         when C_DEV_DEMO_VD =>
-            qnice_demo_vd_ce     <= qnice_dev_ce_i;
-            qnice_demo_vd_we     <= qnice_dev_we_i;
-            qnice_dev_data_o     <= qnice_demo_vd_data_o;
+         -- X16 system ROM, 256 KB, write only: M2M loads /X16/rom.bin before it releases the X16's reset
+         -- (globals.vhd, C_CRTROMS_AUTO). One byte per address. Bytes after the first 256 KB are ignored.
+         when C_DEV_X16_ROM =>
+            if unsigned(qnice_dev_addr_i(27 downto 18)) = 0 then
+               qnice_rom_we      <= qnice_dev_ce_i and qnice_dev_we_i;
+            end if;
 
-         -- @TODO YOUR RAMs or ROMs (e.g. for cartridges) or other devices here
-         -- Device numbers need to be >= 0x0100
+         -- Cartridge files, menu line "Cartridge:%s" (globals.vhd, C_CRTROMS_MAN). Every address: the loader counts the bytes itself,
+         -- and its control registers are in window $FFFF. It makes QNICE wait until a byte is in the SDRAM
+         when C_DEV_X16_CART =>
+            qnice_cart_ce        <= qnice_dev_ce_i;
+            qnice_dev_data_o     <= qnice_cart_data;
+            qnice_dev_wait_o     <= qnice_cart_wait;
+
+         -- The X16's settings RAM: loaded from /X16/x16nvram like the ROM, saved by X16_NVRAM in m2m-rom.asm
+         when C_DEV_X16_NVRAM =>
+            qnice_nvram_ce       <= qnice_dev_ce_i;
+            qnice_dev_data_o     <= qnice_nvram_data;
+            qnice_dev_wait_o     <= qnice_nvram_wait;
 
          when others => null;
       end case;
    end process core_specific_devices;
 
-   ---------------------------------------------------------------------------------------------
-   -- Dual Clocks
-   ---------------------------------------------------------------------------------------------
-
-   -- Put your dual-clock devices such as RAMs and ROMs here
-   --
-   -- Use the M2M framework's official RAM/ROM: dualport_2clk_ram
-   -- and make sure that the you configure the port that works with QNICE as a falling edge
-   -- by setting G_FALLING_A or G_FALLING_B (depending on which port you use) to true.
-
-   ---------------------------------------------------------------------------------------
-   -- Virtual drive handler
-   --
-   -- Only added for demo-purposes at this place, so that we can demonstrate the
-   -- firmware's ability to browse files and folders. It is very likely, that the
-   -- virtual drive handler needs to be placed somewhere else, for example inside
-   -- main.vhd. We advise to delete this before starting to port a core and re-adding
-   -- it later (and at the right place), if and when needed.
-   ---------------------------------------------------------------------------------------
-
-   -- @TODO:
-   -- a) In case that this is handled in main.vhd, you need to add the appropriate ports to i_main
-   -- b) You might want to change the drive led's color (just like the C64 core does) as long as
-   --    the cache is dirty (i.e. as long as the write process is not finished, yet)
-   main_drive_led_o     <= '0';
+   -- Drive led: the X16's activity LED (main.vhd). No virtual drives (globals.vhd, C_VDNUM = 0).
    main_drive_led_col_o <= x"00FF00";  -- 24-bit RGB value for the led
 
-   i_vdrives : entity work.vdrives
-      generic map (
-         VDNUM       => C_VDNUM
-      )
-      port map
-      (
-         clk_qnice_i       => qnice_clk_i,
-         clk_core_i        => main_clk,
-         reset_core_i      => main_reset_core_i,
-
-         -- Core clock domain
-         img_mounted_o     => open,
-         img_readonly_o    => open,
-         img_size_o        => open,
-         img_type_o        => open,
-         drive_mounted_o   => open,
-
-         -- Cache output signals: The dirty flags can be used to enforce data consistency
-         -- (for example by ignoring/delaying a reset or delaying a drive unmount/mount, etc.)
-         -- The flushing flags can be used to signal the fact that the caches are currently
-         -- flushing to the user, for example using a special color/signal for example
-         -- at the drive led
-         cache_dirty_o     => open,
-         cache_flushing_o  => open,
-
-         -- QNICE clock domain
-         sd_lba_i          => (others => (others => '0')),
-         sd_blk_cnt_i      => (others => (others => '0')),
-         sd_rd_i           => (others => '0'),
-         sd_wr_i           => (others => '0'),
-         sd_ack_o          => open,
-
-         sd_buff_addr_o    => open,
-         sd_buff_dout_o    => open,
-         sd_buff_din_i     => (others => (others => '0')),
-         sd_buff_wr_o      => open,
-
-         -- QNICE interface (MMIO, 4k-segmented)
-         -- qnice_addr is 28-bit because we have a 16-bit window selector and a 4k window: 65536*4096 = 268.435.456 = 2^28
-         qnice_addr_i      => qnice_dev_addr_i,
-         qnice_data_i      => qnice_dev_data_i,
-         qnice_data_o      => qnice_demo_vd_data_o,
-         qnice_ce_i        => qnice_demo_vd_ce,
-         qnice_we_i        => qnice_demo_vd_we
-      ); -- i_vdrives
-
 end architecture synthesis;
-

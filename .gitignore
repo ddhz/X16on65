@@ -21,3 +21,20 @@ M2M/rom/*.lis
 M2M/rom/*.out
 M2M/rom/*.rom
 M2M/video_filters/*.out
+CORE/*.gen
+CORE/ip_upgrade.log
+
+# Never committed: X16 ROMs, SD images, bitstreams packaged for the MEGA65
+*.rom
+*.bin
+*.img
+*.cor
+# Font of the M2M menu: part of the framework, tracked by it
+!M2M/font/*.rom
+
+# Simulation output
+/sim/build/
+
+# Secrets
+.env*
+!.env.example

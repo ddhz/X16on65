@@ -105,7 +105,8 @@ _S_WRN_WAIT     RSUB    HANDLE_IO, 1            ; IO handling (e.g. vdrives)
                 RSUB    SCR$CLRINNER, 1         ; clear inner part of window
 
                 ; remember the head of the linked-list of the current dir.
-_S_SAVE_FB_HEAD MOVE    FB_HEAD, R8
+_S_SAVE_FB_HEAD RSUB    BROWSE_LIST, 1          ; patches/0006: core specific
+                MOVE    FB_HEAD, R8
                 MOVE    R10, @R8
 
                 ; ------------------------------------------------------------

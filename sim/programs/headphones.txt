@@ -1,0 +1,7 @@
+-- Words the firmware (X16_HP_SET in m2m-rom.asm) writes into M2M's I2C controller for each line of the menu "Headphones":
+-- level in dB, data words 0 to 2, configuration. scripts/headphones-test.py compares the firmware with them,
+-- sim/tb/tb_headphones.vhd sends them through the real controller to a model of the audio chip.
+0 C000 0418 1800 A532
+-10 C000 042C 2C00 A532
+-20 C000 0440 4000 A532
+-30 C000 0454 5400 A532

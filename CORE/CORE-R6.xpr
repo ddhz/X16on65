@@ -401,6 +401,12 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
+      <File Path="$PPRDIR/vhdl/board_r6.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
       <File Path="$PPRDIR/vhdl/config.vhd">
         <FileInfo SFType="VHDL2008">
           <Attr Name="UsedIn" Val="synthesis"/>
@@ -426,36 +432,6 @@
         </FileInfo>
       </File>
       <File Path="$PPRDIR/../M2M/vhdl/debouncer.vhd">
-        <FileInfo SFType="VHDL2008">
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="$PPRDIR/../M2M/vhdl/democore/democore_game.vhd">
-        <FileInfo SFType="VHDL2008">
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="$PPRDIR/../M2M/vhdl/democore/vga_controller.vhd">
-        <FileInfo SFType="VHDL2008">
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="$PPRDIR/../M2M/vhdl/democore/democore_video.vhd">
-        <FileInfo SFType="VHDL2008">
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="$PPRDIR/../M2M/vhdl/democore/democore_audio.vhd">
-        <FileInfo SFType="VHDL2008">
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="$PPRDIR/../M2M/vhdl/democore/democore.vhd">
         <FileInfo SFType="VHDL2008">
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="simulation"/>
@@ -677,9 +653,610 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/P65816_pkg.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/BCDAdder.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/AddSubBCD.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/ALU.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/AddrGen.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/MCode.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/P65C816.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/65C816_x16/p65c816_wrap.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/rom_banks.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/lowram_bram.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/via65c22.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/smc_x16.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/rtl/x16_rtc.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/ps2_to_smc_bridge.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/x16_periph.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_acc.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_eg.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_lfo.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_noise.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_op.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_pg.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_primitives.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_reg.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_timer.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/IKAOPM-main/src/IKAOPM_modules/IKAOPM_timinggen.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/rtl/x16_vera_top.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/addr_data.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/mult_accum.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/main_ram.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/dpram.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/reset_sync.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/vram_if.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/sim/palette_ram.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/sim/sprite_ram.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/graphics/composer.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/graphics/layer_line_buffer.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/graphics/layer_renderer.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/graphics/sprite_line_buffer.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/graphics/sprite_renderer.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/video/video_vga.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/video/video_composite.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/video/video_modulator.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/video/video_modulator_coslut.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/video/video_modulator_sinlut.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/audio/audio.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/audio/audio_fifo.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/audio/dacif.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/audio/pcm.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/audio/psg.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/vera/fpga/source/spi/spictrl.v">
+        <FileInfo SFType="SVerilog">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/rtl/x16_bank_ram.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/rtl/x16_sdram.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/rtl/x16_machine.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/vhdl/x16_reset.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/vhdl/x16_video.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/vhdl/joypad.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/vhdl/mouse.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/../M2M/vhdl/qnice_csr.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/vhdl/cart_loader.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/alu.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/ar.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/hi.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/lo.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/mr.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/pc.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/sp.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/sr.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/xr.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/yr.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/zp.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/datapath/datapath.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/control/microcode_6502.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/control/microcode_65c02.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/control/control.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/cpu_65c02.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="mj65c02"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/cpu/mj65c02/mj65c02_wrap.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/x16_mister/rtl/wai_shim.sv">
+        <FileInfo>
+          <Attr Name="Library" Val="x16"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PPRDIR/vhdl/nvram.vhd">
+        <FileInfo SFType="VHDL2008">
+          <Attr Name="Library" Val="xil_defaultlib"/>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
       <Config>
         <Option Name="DesignMode" Val="RTL"/>
         <Option Name="TopModule" Val="mega65_r6"/>
+        <Option Name="VerilogDir" Val="$PPRDIR/x16_mister"/>
       </Config>
     </FileSet>
     <FileSet Name="constrs_1" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1" RelGenDir="$PGENDIR/constrs_1">

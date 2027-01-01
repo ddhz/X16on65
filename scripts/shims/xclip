@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# No-op xclip for headless builds (prepended to PATH by scripts/build.sh only).
+# M2M/QNICE/assembler/asm ends with `cat <listing> | xclip -selection clipboard`; without a usable
+# X display the real xclip fails, make_rom.sh exits 1 and Vivado's pre-synthesis hook aborts.
+cat > /dev/null
+exit 0

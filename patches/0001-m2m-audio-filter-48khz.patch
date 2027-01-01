@@ -1,0 +1,22 @@
+MiSTer's audio filter: 48 kHz instead of 24 kHz
+
+audio_out.v divides its clock by 512 (sample_rate = 0) or 256 (sample_rate = 1). MiSTer clocks it with 24.576 MHz
+(sys/pll_audio), M2M with 12.288 MHz, so M2M's filtered sound has only 24,000 samples per second. The filter lets
+everything below 20 kHz through, so tones above 12 kHz come back as false ones: 15 kHz gives 9 kHz, louder than itself.
+Check: scripts/sim.sh tb sound +PART=8 passes; with +M2M_RATE (M2M's original value) it fails.
+Base: M2M 7096eea. Already applied in this repository; to re-apply after a merge: git apply patches/0001-m2m-audio-filter-48khz.patch
+Reported as M2M issue 86: if a newer M2M contains a fix (perhaps in audio_out.v instead), drop this patch; both together give 96 kHz.
+
+diff --git a/M2M/vhdl/av_pipeline/av_pipeline.vhd b/M2M/vhdl/av_pipeline/av_pipeline.vhd
+index 39562b2..2089b6a 100644
+--- a/M2M/vhdl/av_pipeline/av_pipeline.vhd
++++ b/M2M/vhdl/av_pipeline/av_pipeline.vhd
+@@ -317,7 +317,7 @@ begin
+          reset       => audio_rst_i,
+          clk         => audio_clk_i,
+ 
+-         sample_rate => '0', -- 0 - 48KHz, 1 - 96KHz
++         sample_rate => '1', -- 48 kHz: MiSTer's '1' is 96 kHz, but at 24.576 MHz; audio_clk_i is half of that
+ 
+          flt_rate    => audio_flt_rate,
+          cx          => audio_cx,

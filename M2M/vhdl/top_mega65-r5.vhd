@@ -11,6 +11,9 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+library unisim;                                 -- patches/0004
+use unisim.vcomponents.all;
+
 library work;
 use work.video_modes_pkg.all;
 
@@ -261,6 +264,11 @@ port (
 end entity mega65_r5;
 
 architecture synthesis of mega65_r5 is
+
+   -- patches/0004: SDRAM data bus between the core and the pins' buffers
+   signal sdram_dq_in   : std_logic_vector(15 downto 0);
+   signal sdram_dq_out  : std_logic_vector(15 downto 0);
+   signal sdram_dq_oe_n : std_logic_vector(15 downto 0);
 
    signal main_clk    : std_logic;
    signal main_rst    : std_logic;
@@ -554,17 +562,12 @@ begin
    pmod2_en_o            <= '0';
    qspidb_io             <= (others => 'Z');
    qspicsn_o             <= '1';
-   sdram_clk_o           <= '0';
-   sdram_cke_o           <= '0';
-   sdram_ras_n_o         <= '1';
-   sdram_cas_n_o         <= '1';
-   sdram_we_n_o          <= '1';
-   sdram_cs_n_o          <= '1';
-   sdram_ba_o            <= (others => '0');
-   sdram_a_o             <= (others => '0');
-   sdram_dqml_o          <= '0';
-   sdram_dqmh_o          <= '0';
-   sdram_dq_io           <= (others => 'Z');
+
+   -- patches/0004: the SDRAM belongs to the core. One enable per pin, so that each can sit in its pin's own register
+   sdram_dq_gen : for i in sdram_dq_io'range generate
+      sdram_dq_iobuf : component IOBUF
+         port map (I => sdram_dq_out(i), T => sdram_dq_oe_n(i), O => sdram_dq_in(i), IO => sdram_dq_io(i));
+   end generate sdram_dq_gen;
 
 
    -----------------------------------------------------------------------------------------
@@ -596,11 +599,13 @@ begin
       kb_io0_o                => kb_io0_o,
       kb_io1_o                => kb_io1_o,
       kb_io2_i                => kb_io2_i,
-      sd_reset_o              => sd_reset_o,
-      sd_clk_o                => sd_clk_o,
-      sd_mosi_o               => sd_mosi_o,
-      sd_miso_i               => sd_miso_i,
-      sd_cd_i                 => sd_cd_i,
+      -- patches/0002: the rear slot belongs to the core (raw SPI, the X16's SD card).
+      -- QNICE sees it as empty (card detect high), so sdmux keeps QNICE on the bottom tray.
+      sd_reset_o              => open,
+      sd_clk_o                => open,
+      sd_mosi_o               => open,
+      sd_miso_i               => '1',
+      sd_cd_i                 => '1',
       sd2_reset_o             => sd2_reset_o,
       sd2_clk_o               => sd2_clk_o,
       sd2_mosi_o              => sd2_mosi_o,
@@ -875,6 +880,27 @@ begin
          main_pot2_x_i           => main_pot2_x,
          main_pot2_y_i           => main_pot2_y,
          main_rtc_i              => main_rtc,
+
+         -- patches/0002: rear microSD slot, raw SPI from the core
+         sd_cs_n_o               => sd_reset_o,          -- SD_D3 = chip select in SPI mode
+         sd_clk_o                => sd_clk_o,
+         sd_mosi_o               => sd_mosi_o,
+         sd_miso_i               => sd_miso_i,
+
+         -- patches/0004: SDRAM
+         sdram_clk_o             => sdram_clk_o,
+         sdram_cke_o             => sdram_cke_o,
+         sdram_cs_n_o            => sdram_cs_n_o,
+         sdram_ras_n_o           => sdram_ras_n_o,
+         sdram_cas_n_o           => sdram_cas_n_o,
+         sdram_we_n_o            => sdram_we_n_o,
+         sdram_ba_o              => sdram_ba_o,
+         sdram_a_o               => sdram_a_o,
+         sdram_dqm_o(0)          => sdram_dqml_o,
+         sdram_dqm_o(1)          => sdram_dqmh_o,
+         sdram_dq_o              => sdram_dq_out,
+         sdram_dq_oe_n_o         => sdram_dq_oe_n,
+         sdram_dq_i              => sdram_dq_in,
 
          --------------------------------------------------------------------------------------------------------
          -- Provide support for external memory (Avalon Memory Map)

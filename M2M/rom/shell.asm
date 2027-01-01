@@ -184,6 +184,7 @@ MAIN_LOOP       RSUB    HANDLE_IO, 1            ; IO handling (e.g. vdrives)
                 RSUB    CHECK_DEBUG, 1          ; (Run/Stop+Cursor Up) + Help
                 RSUB    HELP_MENU, 1            ; check/manage help menu
                 RSUB    LOG_COREINFO, 1         ; once: log core info
+                RSUB    MAIN_LOOP_TASK, 1       ; patches/0005: core specific
 
                 RBRA    MAIN_LOOP, 1
 
@@ -328,6 +329,7 @@ _HM_SDMOUNTEDXS MOVE    SF_CONTEXT, R8
                 RBRA    _HM_SDMOUNTEDX2, 1
 _HM_SDMOUNTEDX1 MOVE    CTX_LOAD_ROM, @R8 
 _HM_SDMOUNTEDX2 RSUB    SELECT_FILE, 1
+                RSUB    FILE_SELECTED, 1        ; patches/0006: core specific
 
                 ; No error and no special status
                 CMP     0, R9

@@ -317,7 +317,7 @@ begin
          reset       => audio_rst_i,
          clk         => audio_clk_i,
 
-         sample_rate => '0', -- 0 - 48KHz, 1 - 96KHz
+         sample_rate => '1', -- 48 kHz: MiSTer's '1' is 96 kHz, but at 24.576 MHz; audio_clk_i is half of that
 
          flt_rate    => audio_flt_rate,
          cx          => audio_cx,
